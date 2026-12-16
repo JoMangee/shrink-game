@@ -1,0 +1,55 @@
+<!doctype html>
+<html>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content=width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no>
+<title>Shrink</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#0b0b0f;color:#8f8;
+font:600 15px/1.4 -apple-system,system-ui,sans-serif;
+-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+touch-action:manipulation}
+#hud{position:fixed;top:0;left:0;right:0;padding:12px 16px;
+display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+#box{position:absolute;left:50%;top:50%;background:#8f8;border-radius:8px;
+transform:translate(-50%,-50%)}
+</style>
+</head>
+<body>
+<div id=hud><span id=sc>0</span><span id=ms>tap to start</span></div>
+<div id=box></div>
+<script>
+var box=document.getElementById('box'),sc=document.getElementById('sc'),
+ms=document.getElementById('ms'),
+W=Math.min(innerWidth,innerHeight),MAX=W*.7,
+size=MAX,score=0,raf=0,last=0,playing=false,
+rate=W*.00028;
+function draw(){box.style.width=box.style.height=size+'px'}
+function loop(t){
+ if(!last)last=t;
+ size-=rate*(t-last);
+ last=t;
+ if(size<=MAX*.08){end(0);return}
+ draw();
+ raf=requestAnimationFrame(loop);
+}
+function start(){
+ size=MAX;draw();playing=true;last=0;
+ ms.textContent='tap to stop';
+ raf=requestAnimationFrame(loop);
+}
+function end(p){
+ playing=false;cancelAnimationFrame(raf);
+ score+=p;sc.textContent=score;
+ ms.textContent=p?'+'+p+' - tap for next':'too small - tap to retry';
+}
+function tap(){
+ if(!playing){start();return}
+ end(Math.max(1,Math.round((1-size/MAX)*100)));
+}
+addEventListener('pointerdown',function(e){e.preventDefault();tap()},{passive:false});
+draw();
+</script>
+</body>
+</html>
